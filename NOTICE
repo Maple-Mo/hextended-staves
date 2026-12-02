@@ -1,0 +1,29 @@
+# NOTICE
+
+Hextended Staves — Minecraft 1.21.1 / NeoForge port (unofficial fork)
+
+## Original work
+
+Original mod: **Hextended Staves** by `just_laniakea` / [abilliontrillionstars](https://github.com/abilliontrillionstars/hextended-staves).
+Upstream is released under **CC0-1.0 Universal** (public domain dedication). The full licence text is
+in `LICENSE` at the repository root and is also shipped inside the mod jar.
+
+## This fork
+
+The `1.21.1-neoforge` branch is an unofficial port of the upstream Minecraft 1.20.1 / Fabric sources to
+Minecraft 1.21.1 / NeoForge 21.1.x. It was produced with DeepSeek tooling and may not be maintained
+going forward. It is not endorsed by, affiliated with, or reviewed by the original author.
+
+Because the upstream work is CC0-1.0, this port is distributed under the same terms: **CC0-1.0**.
+No attribution is legally required, but the original authorship is credited here on purpose.
+
+## Dependency
+
+Hex Casting (the mod this is an addon for) is **not** bundled in this repository or in the release jar.
+It is a separate project, licensed MIT by petrak@ / gamma-delta, and must be obtained by the user.
+
+## What changed
+
+See `docs/PORT-NOTES.md` for the complete list of changes between the 1.20.1 Fabric sources and this
+port (registration, data components, attributes, recipes, client wiring, and the content removed in
+v1.0.2).

@@ -1,12 +1,15 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
-license = "MIT"
+# upstream Hextended Staves is released under CC0-1.0 (see LICENSE in the jar and repo root)
+license = "CC0-1.0"
 
 [[mods]]
 modId = "hextended"
 version = "${file.jarVersion}"
 displayName = "Hextended Staves"
-authors = "Lanis / abilliontrillionstars"
+authors = "just_laniakea (abilliontrillionstars)"
+credits = '''Original Hextended Staves by just_laniakea / abilliontrillionstars, released under CC0-1.0.
+Minecraft 1.21.1 NeoForge port by Maple-Mo, produced with DeepSeek tooling. Unofficial fork, not endorsed by the original author.'''
 description = '''Adds extended, functional and decorative staves to Hex Casting.
 Ported to Minecraft 1.21.1 / NeoForge.'''
 

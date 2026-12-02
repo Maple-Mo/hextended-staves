@@ -137,6 +137,12 @@ if ($LASTEXITCODE -ne 0) { throw "javac failed with exit code $LASTEXITCODE" }
 
 Write-Host '== packaging'
 Copy-Item (Join-Path $SrcMain 'resources\*') $ClassesDir -Recurse -Force
+
+# the licence and attribution travel inside the jar, like upstream's from("LICENSE")
+foreach ($legal in @('LICENSE', 'NOTICE')) {
+    $legalPath = Join-Path $Root $legal
+    if (Test-Path $legalPath) { Copy-Item $legalPath $ClassesDir -Force }
+}
 $tag = ''
 if ($BugNote) { $tag = '-BUG-' + ($BugNote -replace '[^A-Za-z0-9\-\+]', '_') }
 $jarName = "hextended-staves-$ModVersion-neoforge$tag.jar"

@@ -1,168 +1,90 @@
 package abilliontrillionstars.hextended.registry;
 
+import abilliontrillionstars.hextended.HextendedStaves;
 import abilliontrillionstars.hextended.items.ItemBatteryStaff;
 import abilliontrillionstars.hextended.items.ItemDrawingOrb;
 import abilliontrillionstars.hextended.items.ItemExtendedAmethystStaff;
 import abilliontrillionstars.hextended.items.ItemExtendedStaff;
-import abilliontrillionstars.hextended.items.bookbinding.ItemBoundSpellbook;
-import abilliontrillionstars.hextended.items.bookbinding.ItemSpellbookCover;
-import abilliontrillionstars.hextended.items.diadem.ItemChargedDiadem;
 import at.petrak.hexcasting.common.items.ItemStaff;
-import com.google.common.base.Suppliers;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.*;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
-import static abilliontrillionstars.hextended.HextendedStaves.resloc;
+/**
+ * 1.20.1 registered items by hand through BuiltInRegistries.ITEM; 1.21/NeoForge wants a
+ * DeferredRegister, so the whole "map of ResourceLocation -> Item" was replaced by deferred
+ * holders that keep the exact same registry ids (including the "staff/" sub-paths).
+ */
+public class HextendedStavesItems {
 
-public class HextendedStavesItems
-{
-    public static void registerItems(BiConsumer<Item, ResourceLocation> r) {
-        for (var e : ITEMS.entrySet()) {
-            r.accept(e.getValue(), e.getKey());
-        }
-    }
-    public static void registerItemCreativeTab(CreativeModeTab.Output r, CreativeModeTab tab) {
-        // idk why this of() method isn't in IDEA but it just lets me build anyway??
-        for (var item : ITEM_TABS.getOrDefault(tab, List.of())) {
-            item.register(r);
-        }
-    }
+    public static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(HextendedStaves.MOD_ID);
 
-    private static final Map<ResourceLocation, Item> ITEMS = new LinkedHashMap<>(); // preserve insertion order
-    private static final Map<CreativeModeTab, List<HextendedStavesItems.TabEntry>> ITEM_TABS = new LinkedHashMap<>();
+    /** Registry order == creative tab order, like the original LinkedHashMap. */
+    private static final List<DeferredItem<? extends Item>> TAB_ORDER = new ArrayList<>();
 
-    public static void init()
-    {
-        registerConditionalItems();
+    private static <T extends Item> DeferredItem<T> add(String name, Function<Item.Properties, T> factory) {
+        return add(name, factory, new Item.Properties().stacksTo(1));
     }
 
-    public static final ItemStaff MOSS_STAFF = makeStaff("moss", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff FLOWERED_MOSS_STAFF = makeStaff("flowered_moss", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff PRISMARINE_STAFF = makeStaff("prismarine", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff DARK_PRISMARINE_STAFF = makeStaff("dark_prismarine", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff OBSIDIAN_STAFF = makeStaff("obsidian", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff PURPUR_STAFF = makeStaff("purpur", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MOSS_STAFF = makeLongStaff("moss", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_FLOWERED_MOSS_STAFF = makeLongStaff("flowered_moss", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_PRISMARINE_STAFF = makeLongStaff("prismarine", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_DARK_PRISMARINE_STAFF = makeLongStaff("dark_prismarine", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_OBSIDIAN_STAFF = makeLongStaff("obsidian", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_PURPUR_STAFF = makeLongStaff("purpur", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-
-    public static final ItemStaff LESSER_BATTERY_STAFF = makeStaff("lesser_battery", new ItemBatteryStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff SEALED_LESSER_BATTERY_STAFF = makeStaff("sealed_lesser_battery", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff LESSER_BATTERY_EXTENDED_STAFF = makeLongStaff("lesser_battery", new ItemExtendedAmethystStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff SEALED_LESSER_BATTERY_EXTENDED_STAFF = makeLongStaff("sealed_lesser_battery", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-
-
-    public static final ItemExtendedStaff EXTENDED_OAK_STAFF = makeLongStaff("oak", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_BIRCH_STAFF = makeLongStaff("spruce", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_SPRUCE_STAFF = makeLongStaff("birch", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_JUNGLE_STAFF = makeLongStaff("jungle", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_DARK_OAK_STAFF = makeLongStaff("dark_oak", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_ACACIA_STAFF = makeLongStaff("acacia", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_CRIMSON_STAFF = makeLongStaff("crimson", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_WARPED_STAFF = makeLongStaff("warped", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MANGROVE_STAFF = makeLongStaff("mangrove", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_BAMBOO_STAFF = makeLongStaff("bamboo", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_CHERRY_STAFF = makeLongStaff("cherry", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_EDIFIED_STAFF = makeLongStaff("edified", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MINDSPLICE_STAFF = makeLongStaff("mindsplice", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-
-    public static final ItemStaff EXTENDED_QUENCHED_STAFF = makeLongStaff("quenched", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-
-    public static final ItemDrawingOrb DRAWING_ORB = makeStaff("drawing_orb", new ItemDrawingOrb(new Item.Properties().stacksTo(1)));
-
-    public static final ItemSpellbookCover SPELLBOOK_COVER = make("spellbook_cover", new ItemSpellbookCover(new Item.Properties().stacksTo(Item.MAX_STACK_SIZE)));
-    public static final ItemBoundSpellbook BOUND_SPELLBOOK_TEST = make("bound_spellbook", new ItemBoundSpellbook(new Item.Properties().stacksTo(1)));
-
-
-    public static final ItemChargedDiadem CHARGED_AMETHYST_DIADEM = make("charged_amethyst_diadem", new ItemChargedDiadem(new Item.Properties().stacksTo(1)));
-
-
-
-
-
-    public static final ItemStaff LIVINGWOOD_STAFF = makeStaff("livingwood", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff MANASTEEL_STAFF = makeStaff("manasteel", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff TERRASTEEL_STAFF = makeStaff("terrasteel", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff DREAMWOOD_STAFF = makeStaff("dreamwood", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff ELEMENTIUM_STAFF = makeStaff("elementium", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_LIVINGWOOD_STAFF = makeLongStaff("livingwood", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MANASTEEL_STAFF = makeLongStaff("manasteel", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_TERRASTEEL_STAFF = makeLongStaff("terrasteel", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_DREAMWOOD_STAFF = makeLongStaff("dreamwood", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_ELEMENTIUM_STAFF = makeLongStaff("elementium", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-
-
-    private static void registerConditionalItems()
-    {
-        //if(Platform.isModLoaded("hexcasting"))
-        //    System.out.println("GOOOOOOOOOD evening everybody! this is the LOVELY hextended coming to you UH-LIVE from the soon-to-be-former Registration Event! How are y'all doin' tonight?");
-        //if(Platform.isModLoaded("botania"))
-        //{
-        //}
-        //else
-        //{
-
-        //}
-    }
-
-    private static <T extends Item> T make(ResourceLocation id, T item, @Nullable CreativeModeTab tab) {
-        var old = ITEMS.put(id, item);
-        if (old != null)
-            throw new IllegalArgumentException("Typo? Duplicate id " + id);
-        if (tab != null)
-            ITEM_TABS.computeIfAbsent(tab, t -> new ArrayList<>()).add(new HextendedStavesItems.TabEntry.ItemEntry(item));
+    private static <T extends Item> DeferredItem<T> add(String name, Function<Item.Properties, T> factory,
+                                                       Item.Properties properties) {
+        DeferredItem<T> item = ITEMS.registerItem(name, factory, properties);
+        TAB_ORDER.add(item);
         return item;
     }
-    private static <T extends Item> T make(String id, T item) { return make(resloc(id), item, HextendedStavesCreativeTabs.STAVES); }
-    private static <T extends Item> T makeStaff(String id, T item) { return make(resloc("staff/" + id), item, HextendedStavesCreativeTabs.STAVES); }
-    private static <T extends Item> T makeLongStaff(String id, T item) { return make(resloc("staff/long/" + id), item, HextendedStavesCreativeTabs.STAVES); }
 
-    private static Supplier<ItemStack> addToTab(Supplier<ItemStack> stack, CreativeModeTab tab) {
-        var memoised = Suppliers.memoize(stack::get);
-        ITEM_TABS.computeIfAbsent(tab, t -> new ArrayList<>()).add(new HextendedStavesItems.TabEntry.StackEntry(memoised));
-        return memoised;
-    }
+    // ---- plain (short) staves ----
+    public static final DeferredItem<ItemStaff> MOSS_STAFF = add("staff/moss", ItemStaff::new);
+    public static final DeferredItem<ItemStaff> FLOWERED_MOSS_STAFF = add("staff/flowered_moss", ItemStaff::new);
+    public static final DeferredItem<ItemStaff> PRISMARINE_STAFF = add("staff/prismarine", ItemStaff::new);
+    public static final DeferredItem<ItemStaff> DARK_PRISMARINE_STAFF = add("staff/dark_prismarine", ItemStaff::new);
+    public static final DeferredItem<ItemStaff> OBSIDIAN_STAFF = add("staff/obsidian", ItemStaff::new);
+    public static final DeferredItem<ItemStaff> PURPUR_STAFF = add("staff/purpur", ItemStaff::new);
 
-    private static abstract class TabEntry {
-        abstract void register(CreativeModeTab.Output r);
+    // ---- extended (long) decorative staves ----
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_MOSS_STAFF = add("staff/long/moss", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_FLOWERED_MOSS_STAFF = add("staff/long/flowered_moss", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_PRISMARINE_STAFF = add("staff/long/prismarine", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_DARK_PRISMARINE_STAFF = add("staff/long/dark_prismarine", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_OBSIDIAN_STAFF = add("staff/long/obsidian", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_PURPUR_STAFF = add("staff/long/purpur", ItemExtendedStaff::new, ItemExtendedStaff.properties());
 
-        static class ItemEntry extends HextendedStavesItems.TabEntry
-        {
-            private final Item item;
+    // ---- battery staves ----
+    public static final DeferredItem<ItemBatteryStaff> LESSER_BATTERY_STAFF = add("staff/lesser_battery", ItemBatteryStaff::new);
+    public static final DeferredItem<ItemStaff> SEALED_LESSER_BATTERY_STAFF = add("staff/sealed_lesser_battery", ItemStaff::new);
+    public static final DeferredItem<ItemExtendedAmethystStaff> LESSER_BATTERY_EXTENDED_STAFF = add("staff/long/lesser_battery", ItemExtendedAmethystStaff::new, ItemExtendedAmethystStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> SEALED_LESSER_BATTERY_EXTENDED_STAFF = add("staff/long/sealed_lesser_battery", ItemExtendedStaff::new, ItemExtendedStaff.properties());
 
-            ItemEntry(Item item) {
-                this.item = item;
-            }
+    // ---- extended wood staves ----
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_OAK_STAFF = add("staff/long/oak", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_SPRUCE_STAFF = add("staff/long/spruce", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_BIRCH_STAFF = add("staff/long/birch", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_JUNGLE_STAFF = add("staff/long/jungle", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_DARK_OAK_STAFF = add("staff/long/dark_oak", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_ACACIA_STAFF = add("staff/long/acacia", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_CRIMSON_STAFF = add("staff/long/crimson", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_WARPED_STAFF = add("staff/long/warped", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_MANGROVE_STAFF = add("staff/long/mangrove", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_BAMBOO_STAFF = add("staff/long/bamboo", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_CHERRY_STAFF = add("staff/long/cherry", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_EDIFIED_STAFF = add("staff/long/edified", ItemExtendedStaff::new, ItemExtendedStaff.properties());
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_MINDSPLICE_STAFF = add("staff/long/mindsplice", ItemExtendedStaff::new, ItemExtendedStaff.properties());
 
-            @Override
-            void register(CreativeModeTab.Output r) {
-                r.accept(item);
-            }
-        }
+    public static final DeferredItem<ItemExtendedStaff> EXTENDED_QUENCHED_STAFF = add("staff/long/quenched", ItemExtendedStaff::new, ItemExtendedStaff.properties());
 
-        static class StackEntry extends HextendedStavesItems.TabEntry
-        {
-            private final Supplier<ItemStack> stack;
+    // ---- functional items ----
+    public static final DeferredItem<ItemDrawingOrb> DRAWING_ORB = add("staff/drawing_orb", ItemDrawingOrb::new);
 
-            StackEntry(Supplier<ItemStack> stack) {
-                this.stack = stack;
-            }
-
-            @Override
-            void register(CreativeModeTab.Output r) {
-                r.accept(stack.get());
-            }
+    /** Fills the creative tab in the same order the original mod registered its items. */
+    public static void fillCreativeTab(CreativeModeTab.ItemDisplayParameters params, CreativeModeTab.Output output) {
+        for (DeferredItem<? extends Item> item : TAB_ORDER) {
+            output.accept(item.get());
         }
     }
 }

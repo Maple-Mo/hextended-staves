@@ -1,40 +1,14 @@
-# gradle
-
-.gradle/
+# build output
 build/
-out/
-classes/
+dist/
 
-# eclipse
+# local compile-time mod dependencies (never commit other people's jars)
+libs/*.jar
 
-*.launch
-
-# idea
-
+# IDE / OS noise
+.vs/
 .idea/
 *.iml
-*.ipr
-*.iws
-
-# vscode
-
-.settings/
-.vscode/
-bin/
-.classpath
-.project
-
-# macos
-
-*.DS_Store
-
-# fabric
-
-run/
-
-# java
-
-hs_err_*.log
-replay_*.log
-*.hprof
-*.jfr
+*.log
+Thumbs.db
+desktop.ini

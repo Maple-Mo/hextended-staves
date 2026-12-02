@@ -5,54 +5,44 @@ import abilliontrillionstars.hextended.registry.HextendedStavesCreativeTabs;
 import abilliontrillionstars.hextended.registry.HextendedStavesItems;
 import abilliontrillionstars.hextended.registry.HextendedStavesRecipes;
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
-import at.petrak.hexcasting.interop.HexInterop;
-import net.fabricmc.api.ModInitializer;
-
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import vazkii.patchouli.api.PatchouliAPI;
 
-import java.util.function.BiConsumer;
+/**
+ * NeoForge 1.21.1 entry point.
+ * Ported from the 1.20.1 Fabric version of hextended-staves by Lanis / abilliontrillionstars.
+ */
+@Mod(HextendedStaves.MOD_ID)
+public class HextendedStaves {
 
+    public static final String MOD_ID = "hextended";
 
-public class HextendedStaves implements ModInitializer {
-	public static final String MOD_ID = "hextended";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public HextendedStaves(IEventBus modBus, ModContainer container) {
+        LOGGER.info("Hextended Staves (NeoForge 1.21.1 port) is initialising");
 
-	@Override
-	public void onInitialize() {
-		CastingEnvironment.addCreateEventListener(
-				(CastingEnvironment castenv) -> { castenv.addExtension(new DrawingOrbAmbit(castenv)); }
-		);
+        HextendedStavesItems.ITEMS.register(modBus);
+        HextendedStavesCreativeTabs.TABS.register(modBus);
+        HextendedStavesRecipes.SERIALIZERS.register(modBus);
 
-		String[] interopMods = {};
-		for(String mod : interopMods)
-			if(FabricLoader.getInstance().isModLoaded(mod))
-				PatchouliAPI.get().setConfigFlag(HexInterop.PATCHOULI_ANY_INTEROP_FLAG, true);
+        modBus.addListener(this::commonSetup);
+    }
 
-		HextendedStavesItems.init();
-		ItemGroupEvents.MODIFY_ENTRIES_ALL.register((tab, entries) -> {
-			HextendedStavesItems.registerItemCreativeTab(entries, tab);
-		});
-		HextendedStavesItems.registerItems(bind(BuiltInRegistries.ITEM));
-		HextendedStavesCreativeTabs.registerCreativeTabs(bind(BuiltInRegistries.CREATIVE_MODE_TAB));
-		HextendedStavesRecipes.registerSerializers(bind(BuiltInRegistries.RECIPE_SERIALIZER));
-	}
+    private void commonSetup(FMLCommonSetupEvent event) {
+        // Gives the drawing orb its insane ambit extension.
+        // 1.21.1 signature gained the CastingImage parameter.
+        event.enqueueWork(() -> CastingEnvironment.addCreateEventListener(
+                (castenv, image) -> castenv.addExtension(new DrawingOrbAmbit(castenv))
+        ));
+    }
 
-
-	public static ResourceLocation resloc(String string) {
-		return new ResourceLocation(MOD_ID, string);
-	}
-	private <T> BiConsumer<T, ResourceLocation> bind(Registry<? super T> registry) {
-		return (t, id) -> Registry.register(registry, id, t);
-	}
+    public static ResourceLocation resloc(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
 }

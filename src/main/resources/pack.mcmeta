@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "pack_format": 34,
+    "supported_formats": [34, 48],
+    "description": "Hextended Staves (NeoForge 1.21.1 port)"
+  }
+}
